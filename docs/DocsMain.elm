@@ -30,7 +30,12 @@ main =
         { init = init
         , update = update
         , view = view
-        , subscriptions = \_ -> Sub.map GotInterop DocsInteropPorts.toElm
+        , subscriptions =
+            \model ->
+                Sub.batch
+                    [ Sub.map GotInterop DocsInteropPorts.toElm
+                    , Sub.map StateChanged (State.subscriptions model.state)
+                    ]
         , onUrlRequest = LinkClicked
         , onUrlChange = UrlChanged
         }
@@ -256,6 +261,9 @@ view model =
                         ]
                     ]
                 ]
+
+            -- Inside the theme's wrapper, so the toasts follow dark mode.
+            , Html.map StateChanged (State.toaster model.state)
             ]
         ]
     }

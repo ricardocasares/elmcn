@@ -120,10 +120,13 @@ the item you name, not to the items it depends on.
 | `table` | `UI.Table` |
 | `tabs` | `UI.Tabs` |
 | `textarea` | `UI.Textarea` |
+| `toast` | `UI.Toast` |
 | `toggle` | `UI.Toggle` |
 | `toggle-group` | `UI.ToggleGroup` |
 
-None of the components need ports or their own `Model`/`update`. Dialog, Alert Dialog
+None of the components need ports, and only Toast has its own `Model`/`update`: its
+timers, stacking and swipes are a `Toast.Toaster` you keep in your model and render once,
+with `Toast.add` as the message that shows a toast. Dialog, Alert Dialog
 and Drawer are the ones that come with a little TypeScript: `src/UI/elmcn-dialog.ts`
 defines the `<elmcn-dialog>` element that opens and closes them and waits for their
 transitions, so import it once from your JavaScript entry point
@@ -144,13 +147,13 @@ forms work. Message Scroller is a transcript scroller whose scroll commands are
 `Pagination.link`, `Table.row`, and so on.
 
 **Components with options or content are builders.** Button, Badge, Alert, Attachment, Avatar, Breadcrumb, Card, Empty, Item, Kbd,
-Input OTP, Message Scroller, Native Select, Progress, Select, Separator, Slider and Switch start
+Input OTP, Message Scroller, Native Select, Progress, Select, Separator, Slider, Switch and Toast start
 with `new`, add content, pipe through setters, and render at the end. The compiler won't
 let you render until the required content is there: a button needs `text`, or `icon` and
 an accessible `label`; a badge needs `text`; an alert or an attachment needs `title`; an avatar needs
 `fallback`; a shortcut needs a `key`; a select needs an `id` and an `onSelect` handler; a message scroller needs an `id`; a slider needs a `value`, `range` or
 `values` and then an `onChange` handler whose type follows from it; an input OTP needs a `value`, an `onChange` handler
-and at least one `group`. Variants, sizes, `rounded`, `startIcon` and
+and at least one `group`; a toast needs a `title` or a `description` before `Toast.add` takes it. Variants, sizes, `rounded`, `startIcon` and
 `endIcon` are setters, and the renderer takes the attributes:
 
 ```elm

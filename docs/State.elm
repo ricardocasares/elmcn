@@ -1,4 +1,4 @@
-module State exposing (Msg, State, advance, attempt, batch, delay, get, init, none, remove, run, runIf, set, update)
+module State exposing (Msg, State, advance, attempt, batch, delay, get, init, none, remove, run, runIf, set, subscriptions, toast, toaster, update)
 
 {-| Shared state for the examples that need some, such as a select that remembers what was picked.
 
@@ -6,16 +6,23 @@ It is a flat map from a key the example chooses to a string, so the examples sta
 
 A message can also take time or touch the page, as the message scroller's examples do: `delay` runs a message later, `advance` counts a key up on a timer, and `run` and `attempt` run `Browser.Dom` tasks.
 
+It also holds the site's toaster, which `toast` sends messages to, as an app's own `ToastMsg` would.
+
 -}
 
 import Browser.Dom
 import Dict exposing (Dict)
+import Html exposing (Html)
 import Process
 import Task exposing (Task)
+import UI.Toast as Toast
 
 
 type State
-    = State (Dict String String)
+    = State
+        { values : Dict String String
+        , toaster : Toast.Toaster Msg
+        }
 
 
 type Msg
@@ -26,6 +33,7 @@ type Msg
     | Advance Counter
     | Attempt (Task Browser.Dom.Error Msg)
     | RunIf (State -> Bool) (Task Browser.Dom.Error ())
+    | ToastMsg (Toast.Msg Msg)
     | None
 
 
@@ -43,7 +51,7 @@ type alias Counter =
 
 init : State
 init =
-    State Dict.empty
+    State { values = Dict.empty, toaster = Toast.init }
 
 
 update : Msg -> State -> ( State, Cmd Msg )
@@ -104,23 +112,43 @@ update msg state =
             else
                 ( state, Cmd.none )
 
+        ToastMsg toastMsg ->
+            let
+                (State current) =
+                    state
+            in
+            Toast.update ToastMsg toastMsg current.toaster
+                |> Tuple.mapFirst (\toaster_ -> State { current | toaster = toaster_ })
+
         None ->
             ( state, Cmd.none )
 
 
+subscriptions : State -> Sub Msg
+subscriptions (State current) =
+    Toast.subscriptions ToastMsg current.toaster
+
+
+{-| The toasts the examples show, rendered once by the site.
+-}
+toaster : State -> Html Msg
+toaster (State current) =
+    Toast.view ToastMsg current.toaster
+
+
 get : String -> State -> Maybe String
-get key (State values) =
+get key (State { values }) =
     Dict.get key values
 
 
 insert : String -> String -> State -> State
-insert key value (State values) =
-    State (Dict.insert key value values)
+insert key value (State current) =
+    State { current | values = Dict.insert key value current.values }
 
 
 delete : String -> State -> State
-delete key (State values) =
-    State (Dict.remove key values)
+delete key (State current) =
+    State { current | values = Dict.remove key current.values }
 
 
 count : String -> State -> Maybe Int
@@ -154,6 +182,13 @@ batch =
 none : Msg
 none =
     None
+
+
+{-| Sends a message to the site's toaster, such as `Toast.add`.
+-}
+toast : Toast.Msg Msg -> Msg
+toast =
+    ToastMsg
 
 
 {-| Sends the message after the given number of milliseconds.

@@ -880,6 +880,31 @@
       ]
     },
     {
+      "name": "toast",
+      "type": "registry:item",
+      "title": "Toast",
+      "description": "A succinct message that is displayed temporarily.",
+      "docs": "Run `elm install elm/json elm/browser elm/time` as well: the toaster decodes pointer and focus events, measures the toasts with `Browser.Dom`, and times them with `Time.now`. Keep a `Toast.Toaster` in your model and render `Toast.view` once, at the end of your page.",
+      "registryDependencies": [
+        "ricardocasares/elmcn/button"
+      ],
+      "meta": {
+        "elmDependencies": [
+          "elm/html",
+          "elm/json",
+          "elm/browser",
+          "elm/time"
+        ]
+      },
+      "files": [
+        {
+          "path": "src/UI/Toast.elm",
+          "type": "registry:file",
+          "target": "~/src/UI/Toast.elm"
+        }
+      ]
+    },
+    {
       "name": "toggle",
       "type": "registry:item",
       "title": "Toggle",

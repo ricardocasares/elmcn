@@ -26,6 +26,7 @@ const PACKAGES: Record<string, string> = {
   Svg: "elm/svg",
   Json: "elm/json",
   Browser: "elm/browser",
+  Time: "elm/time",
   TsJson: "dillonkearns/elm-ts-json"
 };
 
