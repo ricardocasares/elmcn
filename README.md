@@ -123,6 +123,7 @@ the item you name, not to the items it depends on.
 | `toast` | `UI.Toast` |
 | `toggle` | `UI.Toggle` |
 | `toggle-group` | `UI.ToggleGroup` |
+| `tooltip` | `UI.Tooltip` |
 
 None of the components need ports, and only Toast has its own `Model`/`update`: its
 timers, stacking and swipes are a `Toast.Toaster` you keep in your model and render once,
@@ -133,7 +134,8 @@ transitions, so import it once from your JavaScript entry point
 (`import "./UI/elmcn-dialog";`). Checkbox, Switch,
 Radio Group and Native Select are styled native inputs, so `checked`, `onCheck`,
 `onInput` and forms work as usual. Select keeps its value in your model and opens as a
-native popover, positioned with CSS anchor positioning. Slider keeps its values in your
+native popover, positioned with CSS anchor positioning. Tooltip shows on hover and keyboard focus with CSS alone, placed
+next to its trigger with CSS anchor positioning. Slider keeps its values in your
 model too, with one native range input per thumb. Input OTP is one styled native text
 input stretched over its slots, with the code in your model, so paste, SMS autofill and
 forms work. Message Scroller is a transcript scroller whose scroll commands are
@@ -147,13 +149,13 @@ forms work. Message Scroller is a transcript scroller whose scroll commands are
 `Pagination.link`, `Table.row`, and so on.
 
 **Components with options or content are builders.** Button, Badge, Alert, Attachment, Avatar, Breadcrumb, Card, Empty, Item, Kbd,
-Input OTP, Message Scroller, Native Select, Progress, Select, Separator, Slider, Switch and Toast start
+Input OTP, Message Scroller, Native Select, Progress, Select, Separator, Slider, Switch, Toast and Tooltip start
 with `new`, add content, pipe through setters, and render at the end. The compiler won't
 let you render until the required content is there: a button needs `text`, or `icon` and
 an accessible `label`; a badge needs `text`; an alert or an attachment needs `title`; an avatar needs
 `fallback`; a shortcut needs a `key`; a select needs an `id` and an `onSelect` handler; a message scroller needs an `id`; a slider needs a `value`, `range` or
 `values` and then an `onChange` handler whose type follows from it; an input OTP needs a `value`, an `onChange` handler
-and at least one `group`; a toast needs a `title` or a `description` before `Toast.add` takes it. Variants, sizes, `rounded`, `startIcon` and
+and at least one `group`; a toast needs a `title` or a `description` before `Toast.add` takes it; a tooltip needs a `trigger` and then `content`. Variants, sizes, `rounded`, `startIcon` and
 `endIcon` are setters, and the renderer takes the attributes:
 
 ```elm

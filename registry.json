@@ -942,6 +942,24 @@
           "target": "~/src/UI/ToggleGroup.elm"
         }
       ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:item",
+      "title": "Tooltip",
+      "description": "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.",
+      "meta": {
+        "elmDependencies": [
+          "elm/html"
+        ]
+      },
+      "files": [
+        {
+          "path": "src/UI/Tooltip.elm",
+          "type": "registry:file",
+          "target": "~/src/UI/Tooltip.elm"
+        }
+      ]
     }
   ]
 }
