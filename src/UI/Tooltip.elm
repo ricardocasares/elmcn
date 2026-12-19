@@ -199,32 +199,38 @@ toHtml attrs (Tooltip config) =
         , attribute "style" "anchor-name: --tooltip; anchor-scope: --tooltip, --tooltip-content"
         ]
         [ config.trigger
-        , Html.div
-            ([ attribute "role" "tooltip"
-             , attribute "data-slot" "tooltip-content"
-             , attribute "data-side" (sideName config.side)
-             , attribute "style" ("position-anchor: --tooltip; anchor-name: --tooltip-content; " ++ placement config.side)
 
-             -- `w-max` rather than shadcn's `w-fit`: a side tooltip's area ends at the
-             -- viewport edge, so `w-fit` would wrap the text to fit there instead of
-             -- flipping to the other side. `max-w-xs` still wraps long content.
-             , class "fixed inset-auto isolate z-50 w-max max-w-xs bg-foreground text-background items-center gap-1.5 rounded-md px-3 py-1.5 text-xs has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm"
-             , class (originClass config.side)
-             , class (slideClass config.side)
+        -- Firefox misplaces an anchored element whose parent is right-to-left, so
+        -- the parent is this left-to-right span, taken out of flow so it adds no
+        -- box, and `rtl:[direction:rtl]` gives the element its direction back.
+        , Html.span [ class "absolute [direction:ltr]" ]
+            [ Html.div
+                ([ attribute "role" "tooltip"
+                 , attribute "data-slot" "tooltip-content"
+                 , attribute "data-side" (sideName config.side)
+                 , attribute "style" ("position-anchor: --tooltip; anchor-name: --tooltip-content; " ++ placement config.side)
 
-             -- Not rendered while closed rather than invisible: a rendered tooltip
-             -- would remember a side it flipped to while the page scrolled, and keep
-             -- it after it fits again. `@starting-style` animates it in.
-             , class "hidden group-hover/tooltip:inline-flex group-has-focus-visible/tooltip:inline-flex"
-             , class "pointer-events-none opacity-0 scale-95 [translate:var(--tooltip-slide)]"
-             , class "group-hover/tooltip:opacity-100 group-hover/tooltip:scale-100 group-hover/tooltip:[translate:none] group-hover/tooltip:starting:opacity-0 group-hover/tooltip:starting:scale-95 group-hover/tooltip:starting:[translate:var(--tooltip-slide)]"
-             , class "group-has-focus-visible/tooltip:opacity-100 group-has-focus-visible/tooltip:scale-100 group-has-focus-visible/tooltip:[translate:none] group-has-focus-visible/tooltip:starting:opacity-0 group-has-focus-visible/tooltip:starting:scale-95 group-has-focus-visible/tooltip:starting:[translate:var(--tooltip-slide)]"
-             , class "[transition:opacity_150ms,scale_150ms,translate_150ms,display_150ms_allow-discrete]"
-             ]
-                ++ attrs
-            )
-            config.content
-        , arrow config.side
+                 -- `w-max` rather than shadcn's `w-fit`: a side tooltip's area ends at the
+                 -- viewport edge, so `w-fit` would wrap the text to fit there instead of
+                 -- flipping to the other side. `max-w-xs` still wraps long content.
+                 , class "fixed inset-auto isolate z-50 w-max max-w-xs bg-foreground text-background items-center gap-1.5 rounded-md px-3 py-1.5 text-xs has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm"
+                 , class (originClass config.side)
+                 , class (slideClass config.side)
+
+                 -- Not rendered while closed rather than invisible: a rendered tooltip
+                 -- would remember a side it flipped to while the page scrolled, and keep
+                 -- it after it fits again. `@starting-style` animates it in.
+                 , class "hidden group-hover/tooltip:inline-flex group-has-focus-visible/tooltip:inline-flex"
+                 , class "pointer-events-none opacity-0 scale-95 [translate:var(--tooltip-slide)] rtl:[direction:rtl]"
+                 , class "group-hover/tooltip:opacity-100 group-hover/tooltip:scale-100 group-hover/tooltip:[translate:none] group-hover/tooltip:starting:opacity-0 group-hover/tooltip:starting:scale-95 group-hover/tooltip:starting:[translate:var(--tooltip-slide)]"
+                 , class "group-has-focus-visible/tooltip:opacity-100 group-has-focus-visible/tooltip:scale-100 group-has-focus-visible/tooltip:[translate:none] group-has-focus-visible/tooltip:starting:opacity-0 group-has-focus-visible/tooltip:starting:scale-95 group-has-focus-visible/tooltip:starting:[translate:var(--tooltip-slide)]"
+                 , class "[transition:opacity_150ms,scale_150ms,translate_150ms,display_150ms_allow-discrete]"
+                 ]
+                    ++ attrs
+                )
+                config.content
+            , arrow config.side
+            ]
         ]
 
 
@@ -333,7 +339,7 @@ arrow s =
         , attribute "style" ("position-anchor: --tooltip; " ++ arrowPlacement s)
         , class "fixed z-50"
         , class "hidden group-hover/tooltip:block group-has-focus-visible/tooltip:block"
-        , class "pointer-events-none opacity-0 [translate:var(--tooltip-slide)]"
+        , class "pointer-events-none opacity-0 [translate:var(--tooltip-slide)] rtl:[direction:rtl]"
         , class "group-hover/tooltip:opacity-100 group-hover/tooltip:[translate:none] group-hover/tooltip:starting:opacity-0 group-hover/tooltip:starting:[translate:var(--tooltip-slide)]"
         , class "group-has-focus-visible/tooltip:opacity-100 group-has-focus-visible/tooltip:[translate:none] group-has-focus-visible/tooltip:starting:opacity-0 group-has-focus-visible/tooltip:starting:[translate:var(--tooltip-slide)]"
         , class "[transition:opacity_150ms,translate_150ms,display_150ms_allow-discrete]"

@@ -290,80 +290,87 @@ toHtml attrs (Popover config) =
 
             Nothing ->
                 Html.text ""
-        , Html.div
-            ([ Html.Attributes.id popoverId
-             , attribute "popover" "auto"
-             , attribute "role" "dialog"
-             , attribute "data-slot" "popover-content"
-             , attribute "data-side" (sideName config.side)
-             , attribute "data-align" (alignName config.align)
-             , attribute "style" ("position-anchor: " ++ anchor ++ "; " ++ placement config.side config.align)
 
-             -- `open:flex` rather than `flex`: an author `display` would override the
-             -- browser's `display: none` for a closed popover and leave it invisible
-             -- but in the way of clicks. The width comes from a variable so that a
-             -- `w-*` class passed to `toHtml` wins: Tailwind puts `w-(--…)` before
-             -- every other `w-*`.
-             , class "fixed isolate z-50 inset-auto w-(--popover-width) flex-col open:flex gap-2.5 rounded-lg border-0 bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden [--popover-width:--spacing(72)]"
-             , class "scale-95 opacity-0 ease-out open:scale-100 open:translate-0 open:opacity-100 starting:open:scale-95 starting:open:opacity-0"
-             , class (slideClass config.side)
-             , class "[transition:opacity_100ms,scale_100ms,translate_100ms,display_100ms_allow-discrete,overlay_100ms_allow-discrete]"
+        -- Firefox misplaces an anchored element whose parent is right-to-left, so
+        -- the parent is this left-to-right span, taken out of flow so it adds no
+        -- box, and `rtl:[direction:rtl]` gives the element its direction back.
+        , Html.span [ class "absolute [direction:ltr]" ]
+            [ Html.div
+                ([ Html.Attributes.id popoverId
+                 , attribute "popover" "auto"
+                 , attribute "role" "dialog"
+                 , attribute "data-slot" "popover-content"
+                 , attribute "data-side" (sideName config.side)
+                 , attribute "data-align" (alignName config.align)
+                 , attribute "style" ("position-anchor: " ++ anchor ++ "; " ++ placement config.side config.align)
 
-             -- The `::backdrop` covers the viewport, which makes iOS Safari stop sampling
-             -- the page color for its bars and paint them with the body background.
-             , class "backdrop:hidden"
-             ]
-                ++ (if hasTitle then
-                        [ attribute "aria-labelledby" titleId ]
+                 -- `open:flex` rather than `flex`: an author `display` would override the
+                 -- browser's `display: none` for a closed popover and leave it invisible
+                 -- but in the way of clicks. The width comes from a variable so that a
+                 -- `w-*` class passed to `toHtml` wins: Tailwind puts `w-(--…)` before
+                 -- every other `w-*`.
+                 , class "fixed isolate z-50 inset-auto w-(--popover-width) flex-col open:flex gap-2.5 rounded-lg border-0 bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden [--popover-width:--spacing(72)]"
+                 , class "scale-95 opacity-0 ease-out open:scale-100 open:translate-0 open:opacity-100 starting:open:scale-95 starting:open:opacity-0"
+                 , class (slideClass config.side)
+                 , class "[transition:opacity_100ms,scale_100ms,translate_100ms,display_100ms_allow-discrete,overlay_100ms_allow-discrete]"
 
-                    else
-                        []
-                   )
-                ++ (if hasDescription then
-                        [ attribute "aria-describedby" descriptionId ]
+                 -- The `::backdrop` covers the viewport, which makes iOS Safari stop sampling
+                 -- the page color for its bars and paint them with the body background.
+                 , class "backdrop:hidden"
+                 , class "rtl:[direction:rtl]"
+                 ]
+                    ++ (if hasTitle then
+                            [ attribute "aria-labelledby" titleId ]
 
-                    else
-                        []
-                   )
-                ++ attrs
-            )
-            ((if hasTitle || hasDescription then
-                [ Html.div
-                    [ attribute "data-slot" "popover-header", class "flex flex-col gap-0.5 text-sm" ]
-                    (List.filterMap identity
-                        [ if hasTitle then
-                            Just
-                                (Html.h2
-                                    [ Html.Attributes.id titleId
-                                    , attribute "data-slot" "popover-title"
-                                    , class "font-medium"
-                                    ]
-                                    config.title
-                                )
+                        else
+                            []
+                       )
+                    ++ (if hasDescription then
+                            [ attribute "aria-describedby" descriptionId ]
 
-                          else
-                            Nothing
-                        , if hasDescription then
-                            Just
-                                (Html.p
-                                    [ Html.Attributes.id descriptionId
-                                    , attribute "data-slot" "popover-description"
-                                    , class "text-muted-foreground"
-                                    ]
-                                    config.description
-                                )
+                        else
+                            []
+                       )
+                    ++ attrs
+                )
+                ((if hasTitle || hasDescription then
+                    [ Html.div
+                        [ attribute "data-slot" "popover-header", class "flex flex-col gap-0.5 text-sm" ]
+                        (List.filterMap identity
+                            [ if hasTitle then
+                                Just
+                                    (Html.h2
+                                        [ Html.Attributes.id titleId
+                                        , attribute "data-slot" "popover-title"
+                                        , class "font-medium"
+                                        ]
+                                        config.title
+                                    )
 
-                          else
-                            Nothing
-                        ]
-                    )
-                ]
+                              else
+                                Nothing
+                            , if hasDescription then
+                                Just
+                                    (Html.p
+                                        [ Html.Attributes.id descriptionId
+                                        , attribute "data-slot" "popover-description"
+                                        , class "text-muted-foreground"
+                                        ]
+                                        config.description
+                                    )
 
-              else
-                []
-             )
-                ++ config.content
-            )
+                              else
+                                Nothing
+                            ]
+                        )
+                    ]
+
+                  else
+                    []
+                 )
+                    ++ config.content
+                )
+            ]
         ]
 
 
